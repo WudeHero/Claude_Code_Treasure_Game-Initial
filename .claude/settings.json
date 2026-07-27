@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git push *)",
+      "WebFetch(domain:wudehero.github.io)",
+      "Bash(curl -s \"https://wudehero.github.io/Claude_Code_Treasure_Game-Initial/\")",
+      "Bash(curl -s -o /dev/null -w \"js: %{http_code} \\(%{size_download} bytes\\)\\\\n\" \"https://wudehero.github.io/Claude_Code_Treasure_Game-Initial/assets/index-C2kotgXh.js\")",
+      "PowerShell(foreach \\($c in 'cwebp','magick','ffmpeg','python'\\) { $p = \\(Get-Command $c -ErrorAction SilentlyContinue\\).Source; \"$c = $\\(if \\($p\\) { $p } else { 'NOT FOUND' }\\)\" })",
+      "PowerShell(python -c \"import PIL; print\\(PIL.__version__\\)\" 2>&1)",
+      "PowerShell(python -m pip install --quiet Pillow 2>&1)",
+      "PowerShell(python -c \"from PIL import Image; print\\('Pillow OK'\\)\")",
+      "PowerShell(python \"C:\\\\Users\\\\ADMINI~1\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\d--ClaudeCode---claude-code-treasure-game-initial\\\\d4055164-7da0-460f-afc1-d5f209d088f9\\\\scratchpad\\\\to_webp.py\")",
+      "Bash(npx vite *)",
+      "Bash(grep -o '+\\\\$75\\\\|+\\\\$100\\\\|Treasure: +\\\\$[0-9]*' build/assets/index-BchU0260.js)",
+      "Bash(git commit -q -m ' *)"
+    ]
+  }
+}

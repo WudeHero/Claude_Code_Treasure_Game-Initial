@@ -4,9 +4,9 @@ import { Button } from './components/ui/button';
 import { LoginScreen } from './components/LoginScreen';
 import { Leaderboard } from './components/Leaderboard';
 import { getCurrentUser, logout, recordGame } from './lib/userStore';
-import closedChest from './assets/treasure_closed.png';
-import treasureChest from './assets/treasure_opened.png';
-import skeletonChest from './assets/treasure_opened_skeleton.png';
+import closedChest from './assets/treasure_closed.webp';
+import treasureChest from './assets/treasure_opened.webp';
+import skeletonChest from './assets/treasure_opened_skeleton.webp';
 import chestOpenSound from './audios/chest_open.mp3';
 import evilLaughSound from './audios/chest_open_with_evil_laugh.mp3';
 import keyCursor from './assets/key.png';
@@ -78,7 +78,7 @@ export default function App() {
     playSound(targetBox.hasTreasure ? chestOpenSound : evilLaughSound);
 
     if (targetBox.hasTreasure) {
-      setScore(score + 100);
+      setScore(score + 75);
     } else {
       setScore(score - 50);
     }
@@ -144,7 +144,7 @@ export default function App() {
           Click on the treasure chests to discover what's inside!
         </p>
         <p className="text-amber-700 text-sm">
-          💰 Treasure: +$100 | 💀 Skeleton: -$50
+          💰 Treasure: +$75 | 💀 Skeleton: -$50
         </p>
       </div>
 
@@ -227,7 +227,7 @@ export default function App() {
                           : 'bg-red-100 text-red-800 border border-red-300'
                       }`}
                     >
-                      {box.hasTreasure ? '+$100' : '-$50'}
+                      {box.hasTreasure ? '+$75' : '-$50'}
                     </motion.div>
                   ) : (
                     <div className="text-amber-700 p-2">
