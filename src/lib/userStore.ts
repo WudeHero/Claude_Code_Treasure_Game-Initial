@@ -105,27 +105,28 @@ function ensureSeeded(): void {
   });
 
   const seeded: Record<string, User> = {
+    // 現行規則（寶藏 +75、骷髏 -50，找到寶藏即結束）下，單局終盤分數只可能是 75 / 25 / -25
     海盜王: build('海盜王', [
-      { score: 100, won: true, playedAt: now - day * 1 },
-      { score: 100, won: true, playedAt: now - day * 2 },
-      { score: 50, won: true, playedAt: now - day * 3 },
-      { score: -50, won: false, playedAt: now - day * 4 },
+      { score: 75, won: true, playedAt: now - day * 1 },
+      { score: 75, won: true, playedAt: now - day * 2 },
+      { score: 25, won: true, playedAt: now - day * 3 },
+      { score: -25, won: false, playedAt: now - day * 4 },
     ]),
     小美: build('小美', [
-      { score: 100, won: true, playedAt: now - day * 1 },
-      { score: -50, won: false, playedAt: now - day * 2 },
+      { score: 75, won: true, playedAt: now - day * 1 },
+      { score: -25, won: false, playedAt: now - day * 2 },
     ]),
     阿明: build('阿明', [
-      { score: 50, won: true, playedAt: now - day * 1 },
-      { score: 0, won: false, playedAt: now - day * 2 },
-      { score: -50, won: false, playedAt: now - day * 3 },
+      { score: 25, won: true, playedAt: now - day * 1 },
+      { score: -25, won: false, playedAt: now - day * 2 },
+      { score: -25, won: false, playedAt: now - day * 3 },
     ]),
     藏寶圖獵人: build('藏寶圖獵人', [
-      { score: 100, won: true, playedAt: now - day * 1 },
-      { score: 100, won: true, playedAt: now - day * 2 },
-      { score: 100, won: true, playedAt: now - day * 5 },
+      { score: 75, won: true, playedAt: now - day * 1 },
+      { score: 75, won: true, playedAt: now - day * 2 },
+      { score: 75, won: true, playedAt: now - day * 5 },
     ]),
-    新手玩家: build('新手玩家', [{ score: -50, won: false, playedAt: now - day * 1 }]),
+    新手玩家: build('新手玩家', [{ score: -25, won: false, playedAt: now - day * 1 }]),
   };
 
   saveUsers(seeded);
