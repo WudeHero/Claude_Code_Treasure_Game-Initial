@@ -78,7 +78,7 @@ export default function App() {
     playSound(targetBox.hasTreasure ? chestOpenSound : evilLaughSound);
 
     if (targetBox.hasTreasure) {
-      setScore(score + 75);
+      setScore(score + 50);
     } else {
       setScore(score - 50);
     }
@@ -144,7 +144,7 @@ export default function App() {
           Click on the treasure chests to discover what's inside!
         </p>
         <p className="text-amber-700 text-sm">
-          💰 Treasure: +$75 | 💀 Skeleton: -$50
+          💰 Treasure: +$50 | 💀 Skeleton: -$50
         </p>
       </div>
 
@@ -227,7 +227,7 @@ export default function App() {
                           : 'bg-red-100 text-red-800 border border-red-300'
                       }`}
                     >
-                      {box.hasTreasure ? '+$75' : '-$50'}
+                      {box.hasTreasure ? '+$50' : '-$50'}
                     </motion.div>
                   ) : (
                     <div className="text-amber-700 p-2">
