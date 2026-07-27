@@ -8,6 +8,8 @@ allowed-tools: Bash, PowerShell, Read, Write, Edit, Grep, Glob, WebFetch
 
 這份流程是**幂等的**：已經完成的步驟請跳過，不要重複建立或覆蓋。先偵測現況，再只補上缺少的部分。
 
+**無人值守執行**：一路做到底，中途不要為了確認而停下來。所有選擇都用下列預設值，不要問使用者：commit 訊息自行撰寫、repo 名稱取自專案資料夾名稱、可見性 public、分支 `main`。唯一允許中止的情況是**缺少認證**（`gh` 未登入且 remote 也不存在）——那時請明確說明卡在哪裡，其餘步驟能做的先做完。
+
 ## 步驟 1 — 偵測現況
 
 平行執行以下檢查，據此決定後面哪些步驟需要做：
@@ -57,7 +59,7 @@ $env:GITHUB_REPOSITORY = "OWNER/REPO"; npm run build
 
 若 remote 尚未設定：
 
-- **有 `gh`**：`gh repo create <name> --public --source=. --remote=origin`（先與使用者確認 repo 名稱與 public/private）。
+- **有 `gh`**：`gh repo create <name> --public --source=. --remote=origin`。repo 名稱預設取專案資料夾名稱，除非參數另有指定；不要為了確認名稱或 public/private 而停下來詢問。
 - **沒有 `gh`**：向使用者索取 repo 網址（**請對方建立空的 repo，不要勾選 README/.gitignore**），再 `git remote add origin <url>`，用 `git ls-remote origin` 確認可連線。
 
 接著 `git push -u origin main`。
