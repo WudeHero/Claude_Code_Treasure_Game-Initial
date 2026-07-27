@@ -19,7 +19,15 @@ git log --oneline -3                    # 是否已有 commit
 ls .github/workflows/                   # 是否已有部署 workflow
 ```
 
-同時確認 `gh` CLI 是否存在（`gh --version`）。**目前這台機器沒有安裝 `gh`**，所以 repo 必須由使用者在 GitHub 網頁上手動建立，而 Pages 的 Source 設定也無法用指令完成——不要嘗試繞過，直接請使用者操作並等待回覆。
+同時確認 `gh` CLI 的狀態：
+
+```bash
+gh --version && gh auth status
+```
+
+- **找不到 `gh`**：用 `winget install --id GitHub.cli --exact --silent --accept-source-agreements --accept-package-agreements` 安裝。安裝後 `gh` 會進入系統 PATH，但**目前工作階段的環境變數不會更新**，因此請改用完整路徑 `"C:\Program Files\GitHub CLI\gh.exe"` 呼叫，直到 Claude Code 重新啟動為止。
+- **未登入**：請使用者在自己的終端機執行 `gh auth login`（瀏覽器流程）。不要嘗試用 `gh auth login --with-token` 搭配 Git Credential Manager 裡的憑證——GCM 存的 `gho_` token 缺少 `read:org` scope，會被拒絕。
+- **`gh` 可用且已登入**：步驟 5、6、7 走自動化路徑。否則走手動路徑，請使用者操作並等待回覆。
 
 ## 步驟 2 — Vite base path
 
@@ -47,17 +55,37 @@ $env:GITHUB_REPOSITORY = "OWNER/REPO"; npm run build
 
 `node_modules/` 與 `build/` 已在 `.gitignore` 中。**不要把 `.claude/settings.json` 或 `.claude/settings.local.json` 納入版控**——它們會累積工作階段專屬的 permission 條目（暫存目錄絕對路徑、一次性 bundle hash），對其他人沒有意義；兩者都已列入 `.gitignore`，若被 stage 就 `git rm --cached`。
 
-commit 後 `git push -u origin main`。若 remote 尚未設定，向使用者索取 repo 網址（**先請對方建立空的 repo，不要勾選 README/.gitignore**），再 `git remote add origin <url>`；用 `git ls-remote origin` 確認可連線。
+若 remote 尚未設定：
 
-## 步驟 6 — 啟用 Pages（僅首次，需使用者手動操作）
+- **有 `gh`**：`gh repo create <name> --public --source=. --remote=origin`（先與使用者確認 repo 名稱與 public/private）。
+- **沒有 `gh`**：向使用者索取 repo 網址（**請對方建立空的 repo，不要勾選 README/.gitignore**），再 `git remote add origin <url>`，用 `git ls-remote origin` 確認可連線。
 
-請使用者前往 `Settings → Pages → Build and deployment → Source`，選 **GitHub Actions**。
+接著 `git push -u origin main`。
 
-**第一次 push 觸發的那次 run 幾乎一定會失敗**（約 20 秒後在 `configure-pages` 步驟報 `Get Pages site failed`），因為當下 Pages 還沒啟用。這是預期行為：請使用者設好 Source 後，進入該次失敗的 run 按 **Re-run all jobs**。也要提醒使用者**不要**點 Pages 設定頁下方的 Jekyll／Static HTML 卡片的 Configure，那會多產生一個不需要的 workflow 檔。
+## 步驟 6 — 啟用 Pages（僅首次）
+
+**有 `gh`**：直接把 Pages 來源設為 Actions，不需要使用者操作。
+
+```bash
+gh api -X POST repos/{owner}/{repo}/pages -f build_type=workflow
+```
+
+若回傳 409（已啟用）則忽略；若原本是 branch 模式，改用 `-X PUT` 更新。設定完成後重跑第一次的 workflow：`gh run rerun <run-id>`（用 `gh run list -L 5` 取得 id）。
+
+**沒有 `gh`**：請使用者前往 `Settings → Pages → Build and deployment → Source`，選 **GitHub Actions**，然後進入失敗的那次 run 按 **Re-run all jobs**。提醒使用者**不要**點該頁下方 Jekyll／Static HTML 卡片的 Configure，那會多產生一個不需要的 workflow 檔。
+
+不論哪條路徑：**第一次 push 觸發的 run 幾乎一定會失敗**（約 20 秒後在 `configure-pages` 步驟報 `Get Pages site failed`），因為當下 Pages 尚未啟用。這是預期行為，不是設定錯誤。要避開它，就在第一次 push 之前先執行上面的 `gh api` 啟用 Pages。
 
 ## 步驟 7 — 驗證真的上線
 
-不要只看 Actions 是綠燈就回報成功，要實際抓線上內容確認：
+有 `gh` 的話先等 workflow 結束並在失敗時取得原因，不要叫使用者去貼 log：
+
+```bash
+gh run watch --exit-status          # 等待最新一次 run
+gh run view --log-failed            # 失敗時直接看出錯步驟的輸出
+```
+
+但**不要只看 Actions 是綠燈就回報成功**，要實際抓線上內容確認：
 
 ```bash
 base="https://OWNER.github.io/REPO"
